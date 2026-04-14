@@ -8,19 +8,28 @@
 #include "sentry_decision/nav2pose.hpp"
 #include "sentry_decision/chassis_type_publisher.hpp"
 #include "sentry_decision/attack.hpp"
+#include "sentry_decision/buff_mode_client.hpp"
 #include "sentry_decision/is_in_position.hpp"
 #include "sentry_decision/bt_converters.hpp"
+
+// Aurora-ujs 条件节点
+#include "sentry_decision/condition/is_situation_check.hpp"
+#include "sentry_decision/condition/is_game_status.hpp"
+#include "sentry_decision/condition/is_status_ok.hpp"
+#include "sentry_decision/condition/is_detect_enemy.hpp"
+#include "sentry_decision/condition/is_attacked.hpp"
 
 int main(int argc, char **argv)
 {
   rclcpp::init(argc, argv);
 
-  auto node = rclcpp::Node::make_shared("sentry_decision_node");
+  auto node = rclcpp::Node::make_shared("aurora_ujs_sentry_decision");
 
   // 声明参数
   node->declare_parameter<std::string>("bt_xml_file", "");
   node->declare_parameter<double>("tick_rate", 100.0);
   node->declare_parameter<double>("attack_distance", 2.0);
+  node->declare_parameter<bool>("require_buff_mode_server", false);
 
   // 获取行为树 XML 文件路径
   std::string bt_xml_file;
@@ -63,11 +72,23 @@ int main(int argc, char **argv)
         return std::make_unique<rm_decision::Attack>(name, config, node);
       });
 
+  factory.registerBuilder<rm_decision::BuffModeClient>(
+      "BuffModeClient",
+      [node](const std::string &name, const BT::NodeConfig &config) {
+        return std::make_unique<rm_decision::BuffModeClient>(name, config, node);
+      });
+
   factory.registerBuilder<rm_decision::IsInPosition>(
       "IsInPosition",
       [node](const std::string &name, const BT::NodeConfig &config) {
         return std::make_unique<rm_decision::IsInPosition>(name, config, node);
       });
+
+  factory.registerNodeType<rm_decision::IsSituationCheck>("IsSituationCheck");
+  factory.registerNodeType<rm_decision::IsGameStatus>("IsGameStatus");
+  factory.registerNodeType<rm_decision::IsStatusOK>("IsStatusOK");
+  factory.registerNodeType<rm_decision::IsDetectEnemy>("IsDetectEnemy");
+  factory.registerNodeType<rm_decision::IsAttacked>("IsAttacked");
 
   // 从 XML 文件创建行为树
   BT::Tree tree;
@@ -83,8 +104,8 @@ int main(int argc, char **argv)
 
   // Groot2 实时监控
   std::unique_ptr<BT::Groot2Publisher> publisher_ptr;
-  bool use_groot;
-  int groot_port;
+  bool use_groot = true;
+  int groot_port = 1667;
   node->declare_parameter<bool>("use_groot", true);
   node->declare_parameter<int>("groot_port", 1667);
   node->get_parameter("use_groot", use_groot);
@@ -104,7 +125,7 @@ int main(int argc, char **argv)
 
 
   // 获取 tick 频率
-  double tick_rate;
+  double tick_rate = 100.0;
   node->get_parameter("tick_rate", tick_rate);
   rclcpp::Rate rate(tick_rate);
 

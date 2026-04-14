@@ -3,6 +3,7 @@
 #include <std_msgs/msg/float32.hpp>
 #include <rclcpp/qos.hpp>
 #include "behaviortree_cpp/bt_factory.h"
+#include "geometry_msgs/msg/point.hpp"
 
 using namespace BT;
 
@@ -17,6 +18,6 @@ namespace rm_decision
         static PortsList providedPorts();
     private:
         rclcpp::Node::SharedPtr node_;
-        rclcpp::Publisher<std_msgs::msg::Int8>::SharedPtr goal_pub_;
+        rclcpp::Publisher<geometry_msgs::msg::Point>::SharedPtr goal_pub_;
   };
 } // end namespace rm_decision

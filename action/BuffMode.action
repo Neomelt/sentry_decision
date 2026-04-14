@@ -1,0 +1,8 @@
+uint8 mode
+uint8 ATTACK=1
+uint8 MOVE=2
+uint8 DEFENSE=3
+---
+bool success
+---
+uint8 current_mode

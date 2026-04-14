@@ -34,6 +34,12 @@ def generate_launch_description():
         description='攻击距离 (m)'
     )
 
+    require_buff_mode_server_arg = DeclareLaunchArgument(
+        'require_buff_mode_server',
+        default_value='false',
+        description='是否要求 buff_mode action server 必须可用'
+    )
+
     # 创建节点
     sentry_decision_node = Node(
         package='rm_decision_cpp',
@@ -44,6 +50,7 @@ def generate_launch_description():
             'bt_xml_file': LaunchConfiguration('bt_xml_file'),
             'tick_rate': LaunchConfiguration('tick_rate'),
             'attack_distance': LaunchConfiguration('attack_distance'),
+            'require_buff_mode_server': LaunchConfiguration('require_buff_mode_server'),
         }],
     )
 
@@ -52,5 +59,6 @@ def generate_launch_description():
         bt_xml_arg,
         tick_rate_arg,
         attack_distance_arg,
+        require_buff_mode_server_arg,
         sentry_decision_node,
     ])
